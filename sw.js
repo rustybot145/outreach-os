@@ -1,7 +1,7 @@
 // Outreach OS web app (GitHub Pages): keeps a copy of the app on the device so it opens without internet.
 // Network first, so a new version shows up as soon as you're online; the saved copy is only used offline.
 // Your data isn't cached here (it's private); the page keeps its own last copy on the device.
-const CACHE = 'outreach-os-v1';
+const CACHE = 'outreach-os-20261218164239';
 const FILES = ['./', 'index.html', 'lib.js', 'routes.js', 'gh-data.js', 'outreach.js', 'icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));

@@ -30,6 +30,10 @@ function makeRoutes({ today, uuid, parseLink, parseFollowers, backup = () => {} 
         if (b.templateId !== '' && !data.templates.some(t => t.id === b.templateId)) return bad('unknown template');
         p.templateId = b.templateId;
       }
+      if (b.reason !== undefined) {
+        if (!['', 'funnel', 'product'].includes(b.reason)) return bad('bad reason');
+        p.reason = b.reason;
+      }
       for (const [field, max] of [['notes', 5000], ['about', 5000], ['dm', 5000], ['name', 120]]) {
         if (b[field] === undefined) continue;
         if (!str(b[field], max)) return bad('bad ' + field);

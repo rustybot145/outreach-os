@@ -212,6 +212,11 @@ dialog::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(6px); }
 .close { flex: none; width: 36px; height: 36px; border-radius: 12px; border: 1px solid var(--line); color: var(--ink2); }
 .close:hover { color: var(--ink); border-color: var(--line-hi); }
 .d-who { display: flex; gap: 14px; align-items: center; min-width: 0; }
+.avatar.r-funnel { background: var(--ice); color: var(--violet-deep); box-shadow: 0 0 14px rgba(228,242,255,.35); }
+.avatar.r-product { box-shadow: inset 0 0 0 1px rgba(185,140,255,.35), 0 0 14px rgba(139,61,255,.35); }
+.avatar.r-none { background: rgba(255,255,255,.07); color: var(--ink3); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+.segs.why .seg:last-child { grid-column: auto; }
+.seg.why-funnel[aria-pressed="true"] { background: var(--ice); color: var(--violet-deep); border-color: var(--ice); }
 .d-who .avatar { width: 60px; height: 60px; border-radius: 18px; font-size: 18px; }
 .d-who .id b { font-size: 20px; }
 .d-actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -475,7 +480,10 @@ const avatarBg = (n, yt) => { // stable shade per name: violet/purple family for
   const x = [...n].reduce((a, c) => a + c.charCodeAt(0), 0);
   return yt ? `linear-gradient(135deg, hsl(${350 + x % 20} 75% 58%), hsl(${360 + x % 20} 65% 22%))` : `linear-gradient(135deg, hsl(${255 + x % 35} 85% ${52 + x % 18}%), hsl(${262 + x % 20} 75% ${12 + x % 10}%))`;
 };
-const avatar = p => `<span class="avatar" style="background:${avatarBg(p.name, p.platform === 'YouTube')}">${esc(initials(p.name))}</span>`;
+// Tile color says why they're here: white = funnel broken, purple = no product to sell, glass = not set yet.
+const REASON = { funnel: 'Funnel broken', product: 'No product' };
+const avatar = p => { const r = leadReason(p);
+  return `<span class="avatar ${r ? 'r-' + r : 'r-none'}" title="${r ? REASON[r] : 'Reason not set'}"${r === 'product' ? ` style="background:${avatarBg(p.name, false)}"` : ''}>${esc(initials(p.name))}</span>`; };
 const ident = p => `<div class="id"><b>${esc(p.name)}</b><small>${p.handle ? '@' + esc(p.handle) + ' · ' : ''}${esc(p.platform)}${p.followers ? ' · ' + compact.format(p.followers) : ''}</small></div>`;
 const safeUrl = u => /^https?:\/\//.test(u || '') ? u : '';
 const profile = id => data.profiles.find(p => p.id === id);
@@ -710,6 +718,7 @@ const ACTS = {
   tab: d => { tab = d.tab; render(true); },
   open: d => openProfile(d.id),
   set: d => setStatus(profile(openId), d.status),
+  why: d => { const p = profile(openId); api('/api/profile', { id: p.id, reason: p.reason === d.reason ? '' : d.reason }); },
   add: openAdd,
   'add-paste': async () => { if (await addRows(parseRows($('paste').value))) $('dlg').close(); },
   'add-one': async () => {

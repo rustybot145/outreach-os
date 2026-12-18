@@ -180,6 +180,8 @@ function openProfile(id) {
       <div><span class="mono">Email</span><b title="${esc(p.email)}">${esc(p.email) || '—'}</b></div></div>
     ${msg ? `<div><span class="mono" style="display:block;margin-bottom:8px">${msg[0]}</span><div class="ap-sent">${esc(msg[1])}</div></div>` : ''}
     <div><label class="mono" for="about">About their business</label><textarea class="field about" id="about" ${save('about')} placeholder="What do they do? Grok uses this when it drafts.">${esc(p.about)}</textarea></div>
+    <div><span class="mono" style="display:block;margin-bottom:8px">Why they're here</span>
+      <div class="segs why">${Object.entries(REASON).map(([k, label]) => `<button class="seg why-${k}" data-act="why" data-reason="${k}">${label}</button>`).join('')}</div></div>
     <div><span class="mono" style="display:block;margin-bottom:8px">Stage <small>(Grok updates this. Fix it here if it missed something.)</small></span>
       <div class="segs">${Object.entries(STATUS).map(([k, label]) => `<button class="seg" data-act="set" data-status="${k}">${label}</button>`).join('')}</div></div>
     <div><label class="mono" for="notes">Notes</label><textarea class="field" id="notes" ${save('notes')} placeholder="What did they say? Next step?">${esc(p.notes)}</textarea></div>
@@ -189,7 +191,10 @@ function openProfile(id) {
 // Updates the open profile in place, never rebuilds it, so a click that lands mid-save isn't lost.
 function syncProfile() {
   const p = profile(openId); if (!p) return;
-  $('drawer').querySelectorAll('.seg').forEach(b => b.setAttribute('aria-pressed', b.dataset.status === p.status));
+  $('drawer').querySelectorAll('.seg[data-status]').forEach(b => b.setAttribute('aria-pressed', b.dataset.status === p.status));
+  const r = leadReason(p);
+  $('drawer').querySelectorAll('.seg[data-reason]').forEach(b => b.setAttribute('aria-pressed', b.dataset.reason === r));
+  const av = $('drawer').querySelector('.d-who .avatar'); if (av) av.outerHTML = avatar(p);
 }
 
 // ── Connections: Grok's setup ──

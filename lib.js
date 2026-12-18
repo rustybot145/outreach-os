@@ -86,8 +86,24 @@ function parseLink(v) {
   } catch { return { url: '', handle: '', platform: 'Instagram' }; }
 }
 
+// Why a creator is on the list: 'funnel' (they sell something, but the funnel is broken) or
+// 'product' (an audience but nothing to sell them). Ben's pick in the drawer wins; otherwise it's read
+// from the Selling? column, then from the about/notes text. '' = can't tell yet.
+const NO_PRODUCT = /\b(not (currently )?selling|no products?\b|doesn'?t sell|not selling anything|selling anything|no monetization|no (website|courses|offers?))/i;
+const HAS_PRODUCT = /\b(funnel|sells|(currently|already|is) selling|offers? coaching|course|coaching|stan store|lessons?|programs?|plans?|e-?book|community|membership)\b/i;
+function leadReason(p) {
+  if (p.reason === 'funnel' || p.reason === 'product') return p.reason;
+  const s = String(p.selling || '').trim().toLowerCase();
+  if (s === 'yes') return 'funnel';
+  if (s === 'no') return 'product';
+  const text = (p.about || '') + ' ' + (p.notes || '');
+  if (NO_PRODUCT.test(text)) return 'product';
+  if (HAS_PRODUCT.test(text)) return 'funnel';
+  return '';
+}
+
 if (typeof module !== 'undefined') {
-  module.exports = { computeStats, parseRows, parseTable, parseLink, parseFollowers };
+  module.exports = { computeStats, parseRows, parseTable, parseLink, parseFollowers, leadReason };
   if (require.main === module) {
     const assert = require('assert');
     const s = computeStats(
