@@ -55,6 +55,7 @@ function makeRoutes({ today, uuid, parseLink, parseFollowers, backup = () => {} 
           followers: typeof r.followers === 'number' ? Math.max(0, Math.round(r.followers)) : parseFollowers(r.followers),
           selling: String(r.selling || '').slice(0, 20), email: String(r.email || '').slice(0, 200),
           about: String(r.about || '').slice(0, 5000), status: 'new', contactedAt: '', templateId: '', notes: '',
+          reason: ['funnel', 'product'].includes(r.reason) ? r.reason : '',
         };
         if (p.handle && seen.has(key(p))) { skipped++; continue; } // already in a list somewhere — don't DM the same person twice
         seen.add(key(p)); data.profiles.push(p); added++;

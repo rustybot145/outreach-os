@@ -554,6 +554,7 @@ function openAdd() {
     <input class="field" id="a-url" placeholder="Instagram or YouTube link (or @handle)" aria-label="Link">
     <div class="two"><input class="field" id="a-followers" placeholder="Followers (e.g. 22K)" aria-label="Followers">
       <select class="field" id="a-selling" aria-label="Selling?"><option value="">Selling?</option><option>No</option><option>Yes</option></select></div>
+    <select class="field" id="a-reason" aria-label="Why they're here"><option value="">Why they're here?</option><option value="funnel">Funnel broken</option><option value="product">No product</option></select>
     <textarea class="field" id="a-about" placeholder="About their business / outreach angle" aria-label="About"></textarea>
     <button class="btn" data-act="add-one">Add creator</button>`);
 }
@@ -723,8 +724,8 @@ const ACTS = {
   'add-paste': async () => { if (await addRows(parseRows($('paste').value))) $('dlg').close(); },
   'add-one': async () => {
     if (!$('a-name').value.trim() && !$('a-url').value.trim()) return toast('Give them a name or a link first.', { err: true });
-    if (await addRows([{ name: $('a-name').value, url: $('a-url').value, followers: $('a-followers').value, selling: $('a-selling').value, about: $('a-about').value }]))
-      ['a-name', 'a-url', 'a-followers', 'a-selling', 'a-about'].forEach(id => $(id).value = ''), $('a-name').focus();
+    if (await addRows([{ name: $('a-name').value, url: $('a-url').value, followers: $('a-followers').value, selling: $('a-selling').value, reason: $('a-reason').value, about: $('a-about').value }]))
+      ['a-name', 'a-url', 'a-followers', 'a-selling', 'a-reason', 'a-about'].forEach(id => $(id).value = ''), $('a-name').focus();
   },
   'del-profile': async () => {
     const p = profile(openId);
